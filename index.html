@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Moon — Лаундж-бар · Астана</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --gold: #c9a96e;
+  --gold2: #e8d5a3;
+  --dark: #060608;
+  --dark2: #0d0d12;
+  --dark3: #13131a;
+  --text: #f0e8d8;
+  --muted: #7a7060;
+}
+html { scroll-behavior: smooth; }
+body { background: var(--dark); color: var(--text); font-family: 'Inter', sans-serif; font-weight: 300; overflow-x: hidden; cursor: none; }
+
+/* CUSTOM CURSOR */
+.cursor { position: fixed; width: 8px; height: 8px; background: var(--gold); border-radius: 50%; pointer-events: none; z-index: 9999; transition: transform 0.1s; mix-blend-mode: difference; }
+.cursor-ring { position: fixed; width: 36px; height: 36px; border: 1px solid rgba(201,169,110,0.5); border-radius: 50%; pointer-events: none; z-index: 9998; transition: all 0.15s ease; }
+
+/* NAV */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+  padding: 0 60px;
+  height: 72px; display: flex; align-items: center; justify-content: space-between;
+  transition: all 0.4s;
+}
+nav.scrolled { background: rgba(6,6,8,0.95); backdrop-filter: blur(20px); border-bottom: 1px solid rgba(201,169,110,0.1); }
+.nav-logo { font-family: 'Playfair Display', serif; font-size: 20px; letter-spacing: 4px; color: var(--gold); text-transform: uppercase; }
+.nav-links { display: flex; gap: 40px; list-style: none; }
+.nav-links a { color: var(--muted); text-decoration: none; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; transition: color 0.3s; }
+.nav-links a:hover { color: var(--gold); }
+.nav-reserve { padding: 10px 28px; border: 1px solid var(--gold); color: var(--gold); text-decoration: none; font-size: 10px; letter-spacing: 3px; text-transform: uppercase; transition: all 0.3s; }
+.nav-reserve:hover { background: var(--gold); color: var(--dark); }
+
+/* HERO */
+.hero { position: relative; height: 100vh; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #060608; }
+.hero-overlay {
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 50% 30%, rgba(201,169,110,0.07) 0%, transparent 60%),
+    linear-gradient(to bottom, rgba(6,6,8,0.1) 0%, rgba(6,6,8,0.7) 100%);
+}
+
+/* MOON */
+.moon {
+  position: absolute; top: 6%; left: 50%; transform: translateX(-50%);
+  width: 260px; height: 260px; border-radius: 50%;
+  background: radial-gradient(circle at 33% 33%, #f8edd0, #d4a85a 45%, #7a4e1e 75%, #2e1a06);
+  box-shadow: 0 0 60px rgba(201,169,110,0.35), 0 0 120px rgba(201,169,110,0.18), 0 0 220px rgba(201,169,110,0.08), inset -18px -18px 36px rgba(0,0,0,0.45);
+  animation: moonFloat 7s ease-in-out infinite;
+  z-index: 1;
+}
+.moon::before { content:''; position:absolute; inset:0; border-radius:50%; background: radial-gradient(circle at 62% 22%, rgba(255,255,255,0.18), transparent 38%); }
+.moon::after { content:''; position:absolute; width:36px; height:36px; border-radius:50%; top:32%; left:56%; background:rgba(0,0,0,0.14); box-shadow: -46px 28px 0 -9px rgba(0,0,0,0.09), 28px -18px 0 -14px rgba(0,0,0,0.11); }
+@keyframes moonFloat { 0%,100%{transform:translateX(-50%) translateY(0)} 50%{transform:translateX(-50%) translateY(-14px)} }
+
+/* Canvas particles */
+#particles { position: absolute; inset: 0; }
+
+.hero-content { position: relative; z-index: 2; text-align: center; margin-top: 240px; }
+.hero-eyebrow {
+  display: inline-flex; align-items: center; gap: 16px;
+  font-size: 10px; letter-spacing: 6px; text-transform: uppercase; color: var(--gold);
+  margin-bottom: 32px;
+  opacity: 0; animation: fadeUp 1s 0.4s forwards;
+}
+.eyebrow-line { width: 40px; height: 1px; background: var(--gold); }
+.hero-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(80px, 14vw, 160px);
+  font-weight: 400; line-height: 0.85;
+  opacity: 0; animation: fadeUp 1s 0.6s forwards;
+}
+.hero-title .line1 { display: block; font-style: italic; color: rgba(240,232,216,0.9); }
+.hero-title .line2 { display: block; color: var(--gold); letter-spacing: -4px; }
+.hero-sub {
+  margin-top: 32px; font-size: 13px; letter-spacing: 3px; color: var(--muted);
+  opacity: 0; animation: fadeUp 1s 0.8s forwards;
+}
+.hero-cta {
+  margin-top: 56px; display: flex; gap: 16px; justify-content: center;
+  opacity: 0; animation: fadeUp 1s 1s forwards;
+}
+.btn-gold { padding: 18px 52px; background: var(--gold); color: var(--dark); font-family: 'Inter', sans-serif; font-size: 10px; letter-spacing: 4px; text-transform: uppercase; text-decoration: none; transition: all 0.3s; font-weight: 500; }
+.btn-gold:hover { background: var(--gold2); transform: translateY(-2px); box-shadow: 0 20px 40px rgba(201,169,110,0.2); }
+.btn-ghost { padding: 18px 52px; border: 1px solid rgba(201,169,110,0.3); color: var(--gold); font-family: 'Inter', sans-serif; font-size: 10px; letter-spacing: 4px; text-transform: uppercase; text-decoration: none; transition: all 0.3s; }
+.btn-ghost:hover { border-color: var(--gold); background: rgba(201,169,110,0.05); }
+
+.hero-scroll { position: absolute; bottom: 48px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 10px; z-index: 2; opacity: 0; animation: fadeUp 1s 1.4s forwards; }
+.scroll-text { font-size: 9px; letter-spacing: 4px; text-transform: uppercase; color: var(--muted); }
+.scroll-bar { width: 1px; height: 60px; background: linear-gradient(to bottom, var(--gold), transparent); animation: scrollAnim 2s ease-in-out infinite; }
+@keyframes scrollAnim { 0%,100%{opacity:0.3;transform:scaleY(0.5)} 50%{opacity:1;transform:scaleY(1)} }
+
+/* MARQUEE */
+.marquee-wrap { background: var(--gold); padding: 14px 0; overflow: hidden; }
+.marquee-track { display: flex; width: max-content; animation: marquee 25s linear infinite; }
+.marquee-item { white-space: nowrap; font-size: 11px; letter-spacing: 4px; text-transform: uppercase; color: var(--dark); padding: 0 40px; font-weight: 500; }
+.marquee-dot { color: rgba(6,6,8,0.4); }
+@keyframes marquee { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+/* SECTIONS */
+.reveal { opacity: 0; transform: translateY(40px); transition: all 0.8s ease; }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+/* ABOUT */
+.about { display: grid; grid-template-columns: 1fr 1fr; min-height: 90vh; }
+.about-img {
+  position: relative; overflow: hidden;
+  background: url('https://images.unsplash.com/photo-1544148103-0773bf10d330?w=900&q=80&fm=jpg&crop=entropy&cs=tinysrgb') center/cover;
+}
+.about-img::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to right, transparent 60%, var(--dark)); }
+.about-img-badge {
+  position: absolute; bottom: 48px; left: 48px; z-index: 2;
+  background: rgba(6,6,8,0.9); backdrop-filter: blur(10px);
+  border: 1px solid rgba(201,169,110,0.2); padding: 24px 32px;
+}
+.badge-num { font-family: 'Playfair Display', serif; font-size: 48px; color: var(--gold); line-height: 1; }
+.badge-txt { font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: var(--muted); margin-top: 4px; }
+.about-text { padding: 100px 80px; display: flex; flex-direction: column; justify-content: center; background: var(--dark2); }
+.tag { display: inline-block; font-size: 10px; letter-spacing: 5px; text-transform: uppercase; color: var(--gold); margin-bottom: 20px; }
+.h2 { font-family: 'Playfair Display', serif; font-size: clamp(32px, 4vw, 54px); font-weight: 400; line-height: 1.15; }
+.h2 em { font-style: italic; color: var(--gold); }
+.line { width: 48px; height: 1px; background: var(--gold); margin: 28px 0; }
+.body-text { font-size: 15px; line-height: 1.9; color: var(--muted); }
+.body-text + .body-text { margin-top: 16px; }
+.stats-row { display: flex; gap: 48px; margin-top: 48px; padding-top: 40px; border-top: 1px solid rgba(255,255,255,0.06); }
+.stat .n { font-family: 'Playfair Display', serif; font-size: 40px; color: var(--gold); }
+.stat .l { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-top: 4px; }
+
+/* FEATURES */
+.features { padding: 120px 60px; background: var(--dark); }
+.section-head { text-align: center; margin-bottom: 80px; }
+.feat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: rgba(201,169,110,0.08); }
+.feat-card { background: var(--dark2); padding: 52px 40px; transition: all 0.4s; position: relative; overflow: hidden; }
+.feat-card::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 0%, rgba(201,169,110,0.06), transparent 60%); opacity: 0; transition: opacity 0.4s; }
+.feat-card:hover::before { opacity: 1; }
+.feat-card:hover { background: var(--dark3); transform: translateY(-4px); }
+.feat-icon { width: 56px; height: 56px; border: 1px solid rgba(201,169,110,0.2); display: flex; align-items: center; justify-content: center; font-size: 24px; margin-bottom: 28px; transition: all 0.4s; }
+.feat-card:hover .feat-icon { border-color: var(--gold); background: rgba(201,169,110,0.08); }
+.feat-name { font-family: 'Playfair Display', serif; font-size: 22px; margin-bottom: 12px; }
+.feat-desc { font-size: 13px; line-height: 1.8; color: var(--muted); }
+
+/* PHOTO GRID */
+.photos { display: grid; grid-template-columns: repeat(12, 1fr); grid-template-rows: 280px 280px; gap: 4px; }
+.photo { overflow: hidden; position: relative; background: var(--dark3); }
+.photo img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s ease; filter: brightness(0.75); display: block; }
+.photo:hover img { transform: scale(1.06); filter: brightness(0.95); }
+.photo-label { position: absolute; bottom: 20px; left: 20px; font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: rgba(240,232,216,0.7); z-index: 2; }
+.photo::after { content:''; position:absolute; inset:0; background: linear-gradient(to top, rgba(6,6,8,0.5) 0%, transparent 50%); pointer-events:none; }
+.p1 { grid-column: span 5; grid-row: span 2; }
+.p2 { grid-column: span 4; }
+.p3 { grid-column: span 3; }
+.p4 { grid-column: span 4; }
+.p5 { grid-column: span 3; }
+
+/* MENU */
+.menu-section { padding: 120px 60px; background: var(--dark2); }
+.menu-tabs { display: flex; gap: 0; margin-top: 60px; border-bottom: 1px solid rgba(201,169,110,0.15); }
+.tab-btn { padding: 16px 36px; font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--muted); background: none; border: none; cursor: none; transition: all 0.3s; position: relative; }
+.tab-btn::after { content: ''; position: absolute; bottom: -1px; left: 0; right: 0; height: 2px; background: var(--gold); transform: scaleX(0); transition: transform 0.3s; }
+.tab-btn.active { color: var(--gold); }
+.tab-btn.active::after { transform: scaleX(1); }
+.tab-btn:hover { color: var(--text); }
+.menu-panel { display: none; padding-top: 60px; }
+.menu-panel.active { display: grid; grid-template-columns: 1fr 1fr; gap: 0 80px; animation: fadeIn 0.4s ease; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+.menu-item { display: flex; justify-content: space-between; align-items: start; padding: 20px 0; border-bottom: 1px solid rgba(255,255,255,0.04); gap: 24px; }
+.menu-item:last-child { border-bottom: none; }
+.mi-info .mi-name { font-size: 15px; color: var(--text); margin-bottom: 4px; }
+.mi-info .mi-desc { font-size: 12px; color: var(--muted); line-height: 1.6; }
+.mi-price { font-family: 'Playfair Display', serif; font-size: 20px; color: var(--gold); white-space: nowrap; flex-shrink: 0; }
+
+/* TESTIMONIALS */
+.reviews { padding: 120px 60px; background: var(--dark); text-align: center; }
+.reviews-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 24px; margin-top: 64px; }
+.review-card { padding: 40px; border: 1px solid rgba(201,169,110,0.1); text-align: left; transition: border-color 0.3s; }
+.review-card:hover { border-color: rgba(201,169,110,0.3); }
+.review-stars { color: var(--gold); font-size: 14px; margin-bottom: 20px; }
+.review-text { font-size: 14px; line-height: 1.8; color: var(--muted); font-style: italic; }
+.review-author { margin-top: 20px; font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: var(--text); }
+
+/* BOOKING */
+.booking { display: grid; grid-template-columns: 1fr 1fr; min-height: 80vh; }
+.booking-img {
+  background: url('https://images.unsplash.com/photo-1470337458703-46ad1756a187?w=900&q=80&fm=jpg&crop=entropy&cs=tinysrgb') center/cover;
+  position: relative;
+}
+.booking-img::after { content: ''; position: absolute; inset: 0; background: rgba(6,6,8,0.5); }
+.booking-img-text { position: absolute; bottom: 60px; left: 60px; z-index: 2; }
+.booking-img-text h3 { font-family: 'Playfair Display', serif; font-size: 36px; font-style: italic; color: var(--gold); }
+.booking-img-text p { font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-top: 8px; }
+.booking-form-wrap { padding: 80px 72px; background: var(--dark2); display: flex; flex-direction: column; justify-content: center; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 40px; }
+.fg { display: flex; flex-direction: column; gap: 8px; }
+.fg.full { grid-column: span 2; }
+.fg label { font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: var(--muted); }
+.fg input, .fg select, .fg textarea {
+  background: rgba(255,255,255,0.03); border: 1px solid rgba(201,169,110,0.15);
+  color: var(--text); padding: 15px 18px; font-family: 'Inter', sans-serif; font-size: 14px;
+  outline: none; transition: border-color 0.3s; -webkit-appearance: none;
+}
+.fg input:focus, .fg select:focus, .fg textarea:focus { border-color: var(--gold); }
+.fg select option { background: var(--dark2); }
+.fg textarea { min-height: 90px; resize: vertical; }
+.submit-btn { grid-column: span 2; padding: 18px; background: var(--gold); color: var(--dark); border: none; font-family: 'Inter', sans-serif; font-size: 11px; letter-spacing: 4px; text-transform: uppercase; cursor: none; transition: all 0.3s; font-weight: 500; margin-top: 8px; }
+.submit-btn:hover { background: var(--gold2); box-shadow: 0 20px 40px rgba(201,169,110,0.2); }
+
+/* INFO BAR */
+.info-bar { background: var(--dark3); border-top: 1px solid rgba(201,169,110,0.1); border-bottom: 1px solid rgba(201,169,110,0.1); }
+.info-inner { max-width: 1400px; margin: 0 auto; display: grid; grid-template-columns: repeat(4,1fr); }
+.info-item { padding: 48px 40px; border-right: 1px solid rgba(201,169,110,0.1); }
+.info-item:last-child { border-right: none; }
+.info-item-tag { font-size: 9px; letter-spacing: 4px; text-transform: uppercase; color: var(--gold); margin-bottom: 14px; }
+.info-item-val { font-family: 'Playfair Display', serif; font-size: 18px; color: var(--text); line-height: 1.5; }
+.info-item-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+/* FOOTER */
+footer { padding: 80px 60px 48px; background: var(--dark); }
+.footer-top { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 60px; padding-bottom: 60px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+.footer-brand .logo { font-family: 'Playfair Display', serif; font-size: 32px; letter-spacing: 6px; color: var(--gold); }
+.footer-brand p { margin-top: 16px; font-size: 13px; line-height: 1.8; color: var(--muted); max-width: 300px; }
+.footer-col h4 { font-size: 10px; letter-spacing: 4px; text-transform: uppercase; color: var(--gold); margin-bottom: 24px; }
+.footer-col a, .footer-col p { display: block; font-size: 14px; color: var(--muted); text-decoration: none; line-height: 2; transition: color 0.3s; }
+.footer-col a:hover { color: var(--text); }
+.footer-social { display: flex; gap: 12px; margin-top: 32px; }
+.s-btn { width: 44px; height: 44px; border: 1px solid rgba(201,169,110,0.2); display: flex; align-items: center; justify-content: center; color: var(--muted); text-decoration: none; font-size: 16px; transition: all 0.3s; }
+.s-btn:hover { border-color: var(--gold); color: var(--gold); }
+.footer-bottom { display: flex; justify-content: space-between; align-items: center; padding-top: 32px; font-size: 12px; color: var(--muted); }
+
+/* FLOATING BADGE */
+.float-badge { position: fixed; bottom: 36px; right: 36px; z-index: 100; background: rgba(13,13,18,0.95); backdrop-filter: blur(20px); border: 1px solid rgba(201,169,110,0.25); padding: 18px 24px; display: flex; align-items: center; gap: 16px; opacity: 0; animation: fadeUp 1s 2s forwards; transition: transform 0.3s; }
+.float-badge:hover { transform: translateY(-4px); }
+.fb-num { font-family: 'Playfair Display', serif; font-size: 28px; color: var(--gold); }
+.fb-info .stars { color: var(--gold); font-size: 12px; }
+.fb-info .sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+@keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+
+/* MOBILE */
+@media(max-width:900px){
+  nav{padding:0 24px;}
+  .nav-links,.nav-reserve{display:none;}
+  .about,.booking{grid-template-columns:1fr;}
+  .about-img{height:60vw;}
+  .about-text{padding:60px 32px;}
+  .features{padding:80px 24px;}
+  .feat-grid{grid-template-columns:1fr;}
+  .photos{grid-template-columns:1fr 1fr;grid-template-rows:auto;}
+  .p1{grid-column:span 2;height:260px;}
+  .p2,.p3,.p4,.p5{grid-column:span 1;height:180px;}
+  .menu-section,.reviews{padding:80px 24px;}
+  .menu-panel.active{grid-template-columns:1fr;gap:0;}
+  .reviews-grid{grid-template-columns:1fr;}
+  .booking-img{height:60vw;}
+  .booking-form-wrap{padding:60px 32px;}
+  .form-grid{grid-template-columns:1fr;}
+  .fg.full,.submit-btn{grid-column:span 1;}
+  .info-inner{grid-template-columns:1fr 1fr;}
+  .info-item{padding:32px 24px;}
+  .footer-top{grid-template-columns:1fr;}
+  .footer-bottom{flex-direction:column;gap:8px;}
+  footer{padding:60px 24px 40px;}
+  .float-badge{bottom:20px;right:20px;}
+}
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div class="cursor" id="cur"></div>
+<div class="cursor-ring" id="curR"></div>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="nav-logo">The Moon</div>
+  <ul class="nav-links">
+    <li><a href="#about">О нас</a></li>
+    <li><a href="#menu">Меню</a></li>
+    <li><a href="#photos">Галерея</a></li>
+    <li><a href="#reviews">Отзывы</a></li>
+    <li><a href="#booking">Контакты</a></li>
+  </ul>
+  <a href="#booking" class="nav-reserve">Забронировать</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="moon"></div>
+  <div class="hero-overlay"></div>
+  <canvas id="particles"></canvas>
+  <div class="hero-content">
+    <div class="hero-eyebrow"><span class="eyebrow-line"></span>Лаундж-бар · Астана · Круглосуточно<span class="eyebrow-line"></span></div>
+    <h1 class="hero-title">
+      <span class="line1">The</span>
+      <span class="line2">Moon</span>
+    </h1>
+    <p class="hero-sub">Живая музыка &nbsp;·&nbsp; VIP-залы &nbsp;·&nbsp; Панорамный вид &nbsp;·&nbsp; Летняя веранда</p>
+    <div class="hero-cta">
+      <a href="#booking" class="btn-gold">Забронировать стол</a>
+      <a href="#menu" class="btn-ghost">Наше меню</a>
+    </div>
+  </div>
+  <div class="hero-scroll"><span class="scroll-text">Прокрутить</span><div class="scroll-bar"></div></div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <span class="marquee-item">Живая музыка <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">VIP-Залы <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Летняя Веранда <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Karaoke <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Панорамный Вид <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Рейтинг 4.6 ★ <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Круглосуточно <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Живая музыка <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">VIP-Залы <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Летняя Веранда <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Karaoke <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Панорамный Вид <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Рейтинг 4.6 ★ <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Круглосуточно <span class="marquee-dot">✦</span></span>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about reveal">
+    <div class="about-img">
+      <div class="about-img-badge">
+        <div class="badge-num">4.6</div>
+        <div class="badge-txt">517 отзывов · 2ГИС</div>
+      </div>
+    </div>
+    <div class="about-text">
+      <span class="tag">О заведении</span>
+      <h2 class="h2">Центр вашего<br><em>притяжения</em></h2>
+      <div class="line"></div>
+      <p class="body-text">The Moon — это пространство, где изысканная кухня встречается с магией ночи. Каждый вечер здесь оживает особая атмосфера: живая музыка, мягкий свет и вкусы со всего мира.</p>
+      <p class="body-text">Два VIP-зала с karaoke, летняя веранда с видом на Астану, кабинки для приватных встреч — мы создали место, куда хочется возвращаться снова.</p>
+      <div class="stats-row">
+        <div class="stat"><div class="n">130</div><div class="l">Мест в зале</div></div>
+        <div class="stat"><div class="n">24/7</div><div class="l">Без выходных</div></div>
+        <div class="stat"><div class="n">2 VIP</div><div class="l">Зоны karaoke</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features" id="features">
+  <div class="section-head reveal">
+    <span class="tag">Почему выбирают нас</span>
+    <h2 class="h2" style="margin-top:12px;">Всё для <em>идеального вечера</em></h2>
+  </div>
+  <div class="feat-grid reveal">
+    <div class="feat-card">
+      <div class="feat-icon">🎵</div>
+      <div class="feat-name">Живая музыка</div>
+      <p class="feat-desc">Каждый вечер — живые выступления артистов. Джаз, лаунж, этника — музыка задаёт тон всему вечеру.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">👑</div>
+      <div class="feat-name">VIP + Karaoke</div>
+      <p class="feat-desc">Два закрытых VIP-зала с karaoke-системой. Идеально для дней рождения, корпоративов и приватных вечеров.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">🌿</div>
+      <div class="feat-name">Летняя веранда</div>
+      <p class="feat-desc">Открытая терраса с видом на ночную Астану. Столики на улице, живой воздух и звёздное небо над головой.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">🍷</div>
+      <div class="feat-name">Барная карта</div>
+      <p class="feat-desc">Авторские коктейли, винная коллекция, глинтвейн и крафтовые напитки от наших барменов.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">🎂</div>
+      <div class="feat-name">Семейный формат</div>
+      <p class="feat-desc">Аниматоры и мастер-классы для детей. Приходите всей семьёй — здесь рады гостям любого возраста.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">🌙</div>
+      <div class="feat-name">Панорамный вид</div>
+      <p class="feat-desc">Захватывающий вид на ночную Астану прямо из вашего столика. Идеальный фон для особых моментов.</p>
+    </div>
+  </div>
+</section>
+
+<!-- PHOTO GRID -->
+<section id="photos">
+  <div class="photos">
+    <div class="photo p1">
+      <img src="https://images.unsplash.com/photo-1544148103-0773bf10d330?w=800&q=80&fm=jpg&crop=entropy&cs=tinysrgb" alt="Интерьер" onerror="this.parentElement.style.background='linear-gradient(135deg,#1a1208,#2d1f0a)';this.style.display='none'">
+      <div class="photo-label">Главный зал</div>
+    </div>
+    <div class="photo p2">
+      <img src="https://images.unsplash.com/photo-1470337458703-46ad1756a187?w=600&q=80&fm=jpg&crop=entropy&cs=tinysrgb" alt="Бар" onerror="this.parentElement.style.background='linear-gradient(135deg,#0d0d1a,#1a1208)';this.style.display='none'">
+      <div class="photo-label">Бар</div>
+    </div>
+    <div class="photo p3">
+      <img src="https://images.unsplash.com/photo-1527761939622-933c97ef1a9e?w=500&q=80&fm=jpg&crop=entropy&cs=tinysrgb" alt="Коктейли" onerror="this.parentElement.style.background='linear-gradient(135deg,#1a0d08,#2d1a0a)';this.style.display='none'">
+      <div class="photo-label">Напитки</div>
+    </div>
+    <div class="photo p4">
+      <img src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=600&q=80&fm=jpg&crop=entropy&cs=tinysrgb" alt="Кухня" onerror="this.parentElement.style.background='linear-gradient(135deg,#0d1a08,#1a2d0a)';this.style.display='none'">
+      <div class="photo-label">Кухня</div>
+    </div>
+    <div class="photo p5">
+      <img src="https://images.unsplash.com/photo-1419242902214-272b3f66ee7a?w=500&q=80&fm=jpg&crop=entropy&cs=tinysrgb" alt="Атмосфера" onerror="this.parentElement.style.background='linear-gradient(135deg,#08081a,#0d0d2d)';this.style.display='none'">
+      <div class="photo-label">Атмосфера</div>
+    </div>
+  </div>
+</section>
+
+<!-- MENU -->
+<section class="menu-section" id="menu">
+  <div class="section-head reveal">
+    <span class="tag">Меню</span>
+    <h2 class="h2" style="margin-top:12px;">Вкусы, которые <em>запоминаются</em></h2>
+  </div>
+  <div class="menu-tabs reveal">
+    <button class="tab-btn active" onclick="switchTab('hot')">Горячее</button>
+    <button class="tab-btn" onclick="switchTab('sushi')">Суши и роллы</button>
+    <button class="tab-btn" onclick="switchTab('salads')">Салаты и закуски</button>
+    <button class="tab-btn" onclick="switchTab('drinks')">Напитки</button>
+  </div>
+
+  <div class="menu-panel active" id="tab-hot">
+    <div>
+      <div class="menu-item"><div class="mi-info"><div class="mi-name">Стейк Рибай</div><div class="mi-desc">Мраморная говядина, соус демиглас, картофель</div></div><div class="mi-price">4 900 ₸</div></div>
+      <div class="menu-item"><div class="mi-info"><div class="mi-name">Том-Ям с морепродуктами</div><div class="mi-desc">Кокосовое молоко, лемонграсс, острый</div></div><div class="mi-price">2 800 ₸</div></div>
+      <div class="menu-item"><div class="mi-info"><div class="mi-name">Колбаски гриль</div><div class="mi-desc">Смесь трав, горчичный соус, квашеная капуста</div></div><div class="mi-price">2 200 ₸</div></div>
+      <div class="menu-item"><div class="mi-info"><div class="mi-name">Жареная дорадо</div><div class="mi-desc">Лимонный соус, каперсы, зелень</div></div><div class="mi-price">3 500 ₸</div></div>
+    </div>
+    <div>
+      <div class="menu-item"><div class="mi-info"><div class="mi-name">Бургер Moon</div><div class="mi-desc">Говядина, трюфельный майонез, карамельный лук</div></div><div class="mi-price">2 600 ₸</div></div>
+      <div class="menu-item"><div class="mi-info"><div class="mi-name">Пицца Маргарита</div><div class="mi-desc">Томат, моцарелла, базилик, оливковое масло</div></div><div class="mi-price">2 100 ₸</div></div>
+      <div class="menu-item"><div class="mi-info"><div class="mi-name">Картофель фри</div><div class="mi-desc">Трюфельный / с сыром / классик</div></div><div class="mi-price">900 ₸</div></div>
+      <div class="menu-item"><div class="mi-info"><div class="mi-name">Бельгийские вафли</div><div class="mi-desc">Ягоды, крем-сыр, карамель, мёд</div></div><div class="mi-price">1 400 ₸</div></div>
+    </div>
+  </div>
+
+  <div class="menu-panel" id="tab-sushi">
+    <div>
+      <div class="menu-item"><div class="mi-info"><div class="mi-name">Сет Moon (32 шт)</div><div class="mi-desc">Лосось, тунец, угорь, авокадо</div></div><div class="mi-price">6 500 ₸</div></div>
+      <div class="menu-item"><div class="mi-info"><div class="mi-name">Ролл Спайси</div><div class="mi-desc">Лосось, авокадо, соус спайси, кунжут</div></div><div class="mi-price">1 900 ₸</div></div>
+      <div class="menu-item"><div class="mi-info"><div class="mi-name">Ролл Калифорния</div><div class="mi-desc">Краб, авокадо, огурец, икра тобико</div></div><div class="mi-price">1 700 ₸</div></div>
+      <div class="menu-item"><div class="mi-info"><div class="mi-name">Ролл Запечённый</div><div class="mi-desc">Краб, сливочный сыр, запечённый лосось</div></div><div class="mi-price">2 100 ₸</div></div>
+    </div>
+    <div>
+      <div class="menu-item"><div class="mi-info"><div class="mi-name">Нигири лосось (2 шт)</div><div class="mi-desc">Свежий лосось, рис, васаби</div></div><div class="mi-price">900 ₸</div></div>
+      <div class="menu-item"><div class="mi-info"><div class="mi-name">Нигири тунец (2 шт)</div><div class="mi-desc">Свежий тунец, рис, васаби</div></div><div class="mi-price">1 100 ₸</div></div>
+      <div class="menu-item"><div class="mi-info"><div class="mi-name">Сашими ассорти</div><div class="mi-desc">12 шт, лосось, тунец, угорь</div></div><div class="mi-price">3 800 ₸</div></div>
+      <div class="menu-item"><div class="mi-info"><div class="mi-name">Том-Ям суши</div><div class="mi-desc">Ролл с острым том-ям соусом</div></div><div class="mi-price">2 000 ₸</div></div>
+    </div>
+  </div>
+
+  <div class="menu-panel" id="tab-salads">
+    <div>
+      <div class="menu-item"><div class="mi-info"><div class="mi-name">Боул с лососем</div><div class="mi-desc">Рис, эдамаме, авокадо, соус понзу</div></div><div class="mi-price">2 400 ₸</div></div>
+      <div class="menu-item"><div class="mi-info"><div class="mi-name">Цезарь с курицей</div><div class="mi-desc">Курица гриль, пармезан, крутоны, анчоусы</div></div><div class="mi-price">1 800 ₸</div></div>
+      <div class="menu-item"><div class="mi-info"><div class="mi-name">Греческий салат</div><div class="mi-desc">Фета, оливки, томаты, огурец, орегано</div></div><div class="mi-price">1 500 ₸</div></div>
+    </div>
+    <div>
+      <div class="menu-item"><div class="mi-info"><div class="mi-name">Брускетты (3 шт)</div><div class="mi-desc">Лосось / томат-базилик / трюфель</div></div><div class="mi-price">1 200 ₸</div></div>
+      <div class="menu-item"><div class="mi-info"><div class="mi-name">Карпаччо из говядины</div><div class="mi-desc">Руккола, пармезан, каперсы, лимон</div></div><div class="mi-price">2 200 ₸</div></div>
+      <div class="menu-item"><div class="mi-info"><div class="mi-name">Сырная тарелка</div><div class="mi-desc">5 видов сыра, мёд, орехи, крекеры</div></div><div class="mi-price">2 800 ₸</div></div>
+    </div>
+  </div>
+
+  <div class="menu-panel" id="tab-drinks">
+    <div>
+      <div class="menu-item"><div class="mi-info"><div class="mi-name">Авторский коктейль Moon</div><div class="mi-desc">Джин, лайм, мята, голубая кюрасао</div></div><div class="mi-price">1 800 ₸</div></div>
+      <div class="menu-item"><div class="mi-info"><div class="mi-name">Глинтвейн</div><div class="mi-desc">Красное вино, пряности, апельсин</div></div><div class="mi-price">1 200 ₸</div></div>
+      <div class="menu-item"><div class="mi-info"><div class="mi-name">Мохито классик</div><div class="mi-desc">Ром, лайм, мята, содовая</div></div><div class="mi-price">1 500 ₸</div></div>
+      <div class="menu-item"><div class="mi-info"><div class="mi-name">Вино бокал</div><div class="mi-desc">Красное / белое / розе</div></div><div class="mi-price">1 100 ₸</div></div>
+    </div>
+    <div>
+      <div class="menu-item"><div class="mi-info"><div class="mi-name">Кофе авторский</div><div class="mi-desc">Раф / флэт уайт / эспрессо</div></div><div class="mi-price">800 ₸</div></div>
+      <div class="menu-item"><div class="mi-info"><div class="mi-name">Чай коллекция</div><div class="mi-desc">15 сортов, чайник на 500 мл</div></div><div class="mi-price">900 ₸</div></div>
+      <div class="menu-item"><div class="mi-info"><div class="mi-name">Смузи</div><div class="mi-desc">Тропический / ягодный / зелёный</div></div><div class="mi-price">1 000 ₸</div></div>
+      <div class="menu-item"><div class="mi-info"><div class="mi-name">Кофе с собой</div><div class="mi-desc">Американо / капучино / латте</div></div><div class="mi-price">600 ₸</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- REVIEWS -->
+<section class="reviews" id="reviews">
+  <div class="section-head reveal">
+    <span class="tag">Отзывы гостей</span>
+    <h2 class="h2" style="margin-top:12px;">Что говорят <em>наши гости</em></h2>
+  </div>
+  <div class="reviews-grid reveal">
+    <div class="review-card">
+      <div class="review-stars">★★★★★</div>
+      <p class="review-text">"Были здесь на день рождения — всё на высшем уровне. Живая музыка, отличная кухня, внимательный персонал. Однозначно вернёмся!"</p>
+      <div class="review-author">— Алина М.</div>
+    </div>
+    <div class="review-card">
+      <div class="review-stars">★★★★★</div>
+      <p class="review-text">"VIP-зал с karaoke — просто огонь! Отмечали корпоратив, все остались в восторге. Стейки — лучшие в городе, не преувеличиваю."</p>
+      <div class="review-author">— Данияр К.</div>
+    </div>
+    <div class="review-card">
+      <div class="review-stars">★★★★☆</div>
+      <p class="review-text">"Летняя веранда с видом на Астану — это что-то особенное. Коктейли авторские, очень вкусные. Атмосфера на 10 из 10."</p>
+      <div class="review-author">— Сабина Р.</div>
+    </div>
+  </div>
+</section>
+
+<!-- BOOKING -->
+<section id="booking">
+  <div class="booking">
+    <div class="booking-img">
+      <div class="booking-img-text">
+        <h3>Забронируйте<br>ваш стол</h3>
+        <p>Работаем круглосуточно</p>
+      </div>
+    </div>
+    <div class="booking-form-wrap reveal">
+      <span class="tag">Бронирование</span>
+      <h2 class="h2" style="margin-top:12px;">Ваш <em>особый вечер</em><br>начинается здесь</h2>
+      <div class="form-grid">
+        <div class="fg"><label>Ваше имя</label><input type="text" placeholder="Имя"></div>
+        <div class="fg"><label>Телефон</label><input type="tel" placeholder="+7 (___) ___-__-__"></div>
+        <div class="fg"><label>Дата</label><input type="date"></div>
+        <div class="fg"><label>Время</label><input type="time"></div>
+        <div class="fg"><label>Гостей</label><select><option>1–2 гостя</option><option>3–4 гостя</option><option>5–8 гостей</option><option>9+ гостей</option></select></div>
+        <div class="fg"><label>Зал</label><select><option>Основной зал</option><option>VIP-зал с karaoke</option><option>Летняя веранда</option><option>Кабинка</option></select></div>
+        <div class="fg full"><label>Пожелания</label><textarea placeholder="День рождения, банкет, особые пожелания..."></textarea></div>
+        <button class="submit-btn" onclick="alert('Заявка отправлена! Мы свяжемся с вами в ближайшее время.')">Отправить заявку</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- INFO BAR -->
+<div class="info-bar">
+  <div class="info-inner">
+    <div class="info-item">
+      <div class="info-item-tag">Адрес</div>
+      <div class="info-item-val">ул. Акмешит, 1/1</div>
+      <div class="info-item-sub">Заречное ж/м, Есиль район, Астана</div>
+    </div>
+    <div class="info-item">
+      <div class="info-item-tag">Режим работы</div>
+      <div class="info-item-val">Круглосуточно</div>
+      <div class="info-item-sub">7 дней в неделю, без выходных</div>
+    </div>
+    <div class="info-item">
+      <div class="info-item-tag">Телефон</div>
+      <div class="info-item-val">+7 708 917 7777</div>
+      <div class="info-item-sub">WhatsApp также доступен</div>
+    </div>
+    <div class="info-item">
+      <div class="info-item-tag">Средний чек</div>
+      <div class="info-item-val">10 000 ₸</div>
+      <div class="info-item-sub">На человека включая напитки</div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <div class="logo">The Moon</div>
+      <p>Лаундж-бар в самом сердце Астаны. Живая музыка, авторская кухня и незабываемая атмосфера — каждый вечер.</p>
+      <div class="footer-social">
+        <a href="https://instagram.com/themoon.astana" class="s-btn">📷</a>
+        <a href="https://wa.me/77089177777" class="s-btn">💬</a>
+        <a href="tel:+77089177777" class="s-btn">📞</a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Меню</h4>
+      <a href="#menu">Горячие блюда</a>
+      <a href="#menu">Суши и роллы</a>
+      <a href="#menu">Салаты</a>
+      <a href="#menu">Напитки</a>
+    </div>
+    <div class="footer-col">
+      <h4>Контакты</h4>
+      <p>ул. Акмешит, 1/1, Астана</p>
+      <a href="tel:+77089177777">+7 708 917 7777</a>
+      <a href="https://instagram.com/themoon.astana">@themoon.astana</a>
+      <p>Круглосуточно</p>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025 The Moon Lounge Bar · Астана</span>
+    <span>Средний чек: 10 000 ₸</span>
+  </div>
+</footer>
+
+<!-- FLOAT BADGE -->
+<div class="float-badge">
+  <div class="fb-num">4.6</div>
+  <div class="fb-info">
+    <div class="stars">★★★★★</div>
+    <div class="sub">517 отзывов · 2ГИС</div>
+  </div>
+</div>
+
+<script>
+// Cursor
+const cur = document.getElementById('cur');
+const curR = document.getElementById('curR');
+document.addEventListener('mousemove', e => {
+  cur.style.left = e.clientX - 4 + 'px';
+  cur.style.top = e.clientY - 4 + 'px';
+  curR.style.left = e.clientX - 18 + 'px';
+  curR.style.top = e.clientY - 18 + 'px';
+});
+document.querySelectorAll('a,button').forEach(el => {
+  el.addEventListener('mouseenter', () => { curR.style.transform = 'scale(1.8)'; curR.style.borderColor = 'rgba(201,169,110,0.8)'; });
+  el.addEventListener('mouseleave', () => { curR.style.transform = 'scale(1)'; curR.style.borderColor = 'rgba(201,169,110,0.5)'; });
+});
+
+// Nav scroll
+window.addEventListener('scroll', () => {
+  document.getElementById('nav').classList.toggle('scrolled', window.scrollY > 60);
+});
+
+// Particles
+const canvas = document.getElementById('particles');
+const ctx = canvas.getContext('2d');
+canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+const pts = Array.from({length: 80}, () => ({
+  x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+  r: Math.random() * 1.5 + 0.3,
+  vx: (Math.random() - 0.5) * 0.3, vy: (Math.random() - 0.5) * 0.3,
+  o: Math.random() * 0.5 + 0.1
+}));
+function animP() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  pts.forEach(p => {
+    p.x += p.vx; p.y += p.vy;
+    if (p.x < 0) p.x = canvas.width;
+    if (p.x > canvas.width) p.x = 0;
+    if (p.y < 0) p.y = canvas.height;
+    if (p.y > canvas.height) p.y = 0;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(201,169,110,${p.o})`;
+    ctx.fill();
+  });
+  requestAnimationFrame(animP);
+}
+animP();
+window.addEventListener('resize', () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; });
+
+// Reveal on scroll
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// Menu tabs
+function switchTab(id) {
+  document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', ['hot','sushi','salads','drinks'][i] === id));
+  document.querySelectorAll('.menu-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+}
+</script>
+</body>
+</html>
